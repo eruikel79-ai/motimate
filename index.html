@@ -1,0 +1,311 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="MotiMate - 激励型智能待办事项应用">
+    <meta name="theme-color" content="#6366f1">
+    <title>MotiMate - 激励型待办事项</title>
+    <link rel="stylesheet" href="styles.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body>
+    <div class="app-container">
+        <header class="app-header">
+            <div class="header-content">
+                <h1 class="app-title">
+                    <i class="fas fa-rocket"></i>
+                    MotiMate
+                </h1>
+                <div class="header-actions">
+                    <button class="icon-btn" id="themeToggle" title="切换主题">
+                        <i class="fas fa-moon"></i>
+                    </button>
+                    <button class="icon-btn" id="settingsBtn" title="设置">
+                        <i class="fas fa-cog"></i>
+                    </button>
+                </div>
+            </div>
+        </header>
+
+        <section class="energy-section">
+            <div class="energy-header">
+                <span class="energy-label">今日能量</span>
+                <span class="energy-stats" id="energyStats">0/0</span>
+            </div>
+            <div class="energy-bar-container">
+                <div class="energy-bar" id="energyBar">
+                    <div class="energy-fill" id="energyFill"></div>
+                </div>
+            </div>
+            <div class="encouragement-message" id="encouragementMessage"></div>
+        </section>
+
+        <section class="filter-section">
+            <div class="view-filters">
+                <button class="filter-btn active" data-view="all">
+                    <i class="fas fa-list"></i>
+                    <span>全部</span>
+                </button>
+                <button class="filter-btn" data-view="today">
+                    <i class="fas fa-calendar-day"></i>
+                    <span>今日</span>
+                </button>
+                <button class="filter-btn" data-view="pending">
+                    <i class="fas fa-clock"></i>
+                    <span>未完成</span>
+                </button>
+                <button class="filter-btn" data-view="completed">
+                    <i class="fas fa-check-circle"></i>
+                    <span>已完成</span>
+                </button>
+            </div>
+            <div class="tag-filters" id="tagFilters">
+                <button class="tag-filter-btn active" data-tag="all">
+                    <i class="fas fa-tags"></i> 全部标签
+                </button>
+            </div>
+        </section>
+
+        <section class="input-section">
+            <form class="task-input-form" id="taskForm">
+                <div class="input-row">
+                    <input type="text" class="task-input" id="taskInput" placeholder="添加新任务，例如：明天下午3点开会" autocomplete="off">
+                    <button type="submit" class="add-btn" id="addBtn">
+                        <i class="fas fa-plus"></i>
+                    </button>
+                </div>
+                <div class="input-options" id="inputOptions">
+                    <div class="option-group">
+                        <label>优先级</label>
+                        <select id="prioritySelect" class="option-select">
+                            <option value="medium">中</option>
+                            <option value="high">高</option>
+                            <option value="low">低</option>
+                        </select>
+                    </div>
+                    <div class="option-group">
+                        <label>标签</label>
+                        <select id="tagSelect" class="option-select">
+                            <option value="">无标签</option>
+                        </select>
+                    </div>
+                    <div class="option-group">
+                        <label>到期日</label>
+                        <input type="date" id="dueDateInput" class="option-input">
+                    </div>
+                    <button type="button" class="create-tag-btn" id="createTagBtn">
+                        <i class="fas fa-tag"></i> 新建标签
+                    </button>
+                </div>
+            </form>
+        </section>
+
+        <section class="tasks-section">
+            <div class="tasks-header">
+                <span class="tasks-count" id="tasksCount">0 个任务</span>
+                <div class="tasks-actions">
+                    <button class="text-btn" id="clearCompletedBtn">
+                        <i class="fas fa-trash-alt"></i> 清除已完成
+                    </button>
+                </div>
+            </div>
+            <ul class="task-list" id="taskList"></ul>
+            <div class="empty-state" id="emptyState">
+                <i class="fas fa-clipboard-list"></i>
+                <p>暂无任务</p>
+                <span>添加你的第一个任务开始吧！</span>
+            </div>
+        </section>
+
+        <section class="achievements-section" id="achievementsSection">
+            <div class="achievements-header">
+                <h2><i class="fas fa-trophy"></i> 成就墙</h2>
+                <button class="icon-btn" id="closeAchievements">
+                    <i class="fas fa-times"></i>
+                </button>
+            </div>
+            <div class="achievements-grid" id="achievementsGrid"></div>
+        </section>
+
+        <div class="modal" id="tagModal">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h3>创建新标签</h3>
+                    <button class="icon-btn modal-close">
+                        <i class="fas fa-times"></i>
+                    </button>
+                </div>
+                <div class="modal-body">
+                    <div class="form-group">
+                        <label>标签名称</label>
+                        <input type="text" id="newTagName" class="form-input" placeholder="例如：工作">
+                    </div>
+                    <div class="form-group">
+                        <label>标签颜色</label>
+                        <div class="color-picker" id="colorPicker">
+                            <button type="button" class="color-option selected" data-color="#ef4444" style="background-color: #ef4444;"></button>
+                            <button type="button" class="color-option" data-color="#f87171" style="background-color: #f87171;"></button>
+                            <button type="button" class="color-option" data-color="#dc2626" style="background-color: #dc2626;"></button>
+                            <button type="button" class="color-option" data-color="#b91c1c" style="background-color: #b91c1c;"></button>
+                            <button type="button" class="color-option" data-color="#f97316" style="background-color: #f97316;"></button>
+                            <button type="button" class="color-option" data-color="#fb923c" style="background-color: #fb923c;"></button>
+                            <button type="button" class="color-option" data-color="#ea580c" style="background-color: #ea580c;"></button>
+                            <button type="button" class="color-option" data-color="#c2410c" style="background-color: #c2410c;"></button>
+                            <button type="button" class="color-option" data-color="#eab308" style="background-color: #eab308;"></button>
+                            <button type="button" class="color-option" data-color="#facc15" style="background-color: #facc15;"></button>
+                            <button type="button" class="color-option" data-color="#ca8a04" style="background-color: #ca8a04;"></button>
+                            <button type="button" class="color-option" data-color="#a16207" style="background-color: #a16207;"></button>
+                            <button type="button" class="color-option" data-color="#84cc16" style="background-color: #84cc16;"></button>
+                            <button type="button" class="color-option" data-color="#a3e635" style="background-color: #a3e635;"></button>
+                            <button type="button" class="color-option" data-color="#65a30d" style="background-color: #65a30d;"></button>
+                            <button type="button" class="color-option" data-color="#4d7c0f" style="background-color: #4d7c0f;"></button>
+                            <button type="button" class="color-option" data-color="#22c55e" style="background-color: #22c55e;"></button>
+                            <button type="button" class="color-option" data-color="#4ade80" style="background-color: #4ade80;"></button>
+                            <button type="button" class="color-option" data-color="#16a34a" style="background-color: #16a34a;"></button>
+                            <button type="button" class="color-option" data-color="#15803d" style="background-color: #15803d;"></button>
+                            <button type="button" class="color-option" data-color="#14b8a6" style="background-color: #14b8a6;"></button>
+                            <button type="button" class="color-option" data-color="#2dd4bf" style="background-color: #2dd4bf;"></button>
+                            <button type="button" class="color-option" data-color="#0d9488" style="background-color: #0d9488;"></button>
+                            <button type="button" class="color-option" data-color="#0f766e" style="background-color: #0f766e;"></button>
+                            <button type="button" class="color-option" data-color="#06b6d4" style="background-color: #06b6d4;"></button>
+                            <button type="button" class="color-option" data-color="#22d3ee" style="background-color: #22d3ee;"></button>
+                            <button type="button" class="color-option" data-color="#0891b2" style="background-color: #0891b2;"></button>
+                            <button type="button" class="color-option" data-color="#0e7490" style="background-color: #0e7490;"></button>
+                            <button type="button" class="color-option" data-color="#3b82f6" style="background-color: #3b82f6;"></button>
+                            <button type="button" class="color-option" data-color="#60a5fa" style="background-color: #60a5fa;"></button>
+                            <button type="button" class="color-option" data-color="#2563eb" style="background-color: #2563eb;"></button>
+                            <button type="button" class="color-option" data-color="#1d4ed8" style="background-color: #1d4ed8;"></button>
+                            <button type="button" class="color-option" data-color="#6366f1" style="background-color: #6366f1;"></button>
+                            <button type="button" class="color-option" data-color="#818cf8" style="background-color: #818cf8;"></button>
+                            <button type="button" class="color-option" data-color="#4f46e5" style="background-color: #4f46e5;"></button>
+                            <button type="button" class="color-option" data-color="#4338ca" style="background-color: #4338ca;"></button>
+                            <button type="button" class="color-option" data-color="#8b5cf6" style="background-color: #8b5cf6;"></button>
+                            <button type="button" class="color-option" data-color="#a78bfa" style="background-color: #a78bfa;"></button>
+                            <button type="button" class="color-option" data-color="#7c3aed" style="background-color: #7c3aed;"></button>
+                            <button type="button" class="color-option" data-color="#6d28d9" style="background-color: #6d28d9;"></button>
+                            <button type="button" class="color-option" data-color="#ec4899" style="background-color: #ec4899;"></button>
+                            <button type="button" class="color-option" data-color="#f472b6" style="background-color: #f472b6;"></button>
+                            <button type="button" class="color-option" data-color="#db2777" style="background-color: #db2777;"></button>
+                            <button type="button" class="color-option" data-color="#be185d" style="background-color: #be185d;"></button>
+                            <button type="button" class="color-option" data-color="#f43f5e" style="background-color: #f43f5e;"></button>
+                            <button type="button" class="color-option" data-color="#fb7185" style="background-color: #fb7185;"></button>
+                            <button type="button" class="color-option" data-color="#be123c" style="background-color: #be123c;"></button>
+                            <button type="button" class="color-option" data-color="#9f1239" style="background-color: #9f1239;"></button>
+                            <button type="button" class="color-option" data-color="#78716c" style="background-color: #78716c;"></button>
+                            <button type="button" class="color-option" data-color="#57534e" style="background-color: #57534e;"></button>
+                        </div>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button class="btn btn-secondary modal-close">取消</button>
+                    <button class="btn btn-primary" id="saveTagBtn">保存</button>
+                </div>
+            </div>
+        </div>
+
+        <div class="modal" id="editModal">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h3>编辑任务</h3>
+                    <button class="icon-btn modal-close">
+                        <i class="fas fa-times"></i>
+                    </button>
+                </div>
+                <div class="modal-body">
+                    <div class="form-group">
+                        <label>任务内容</label>
+                        <input type="text" id="editTaskText" class="form-input">
+                    </div>
+                    <div class="form-group">
+                        <label>优先级</label>
+                        <select id="editPriority" class="form-select">
+                            <option value="high">高</option>
+                            <option value="medium">中</option>
+                            <option value="low">低</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label>标签</label>
+                        <select id="editTag" class="form-select">
+                            <option value="">无标签</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label>到期日</label>
+                        <input type="date" id="editDueDate" class="form-input">
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button class="btn btn-secondary modal-close">取消</button>
+                    <button class="btn btn-primary" id="saveEditBtn">保存</button>
+                </div>
+            </div>
+        </div>
+
+        <div class="modal" id="settingsModal">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h3>设置</h3>
+                    <button class="icon-btn modal-close">
+                        <i class="fas fa-times"></i>
+                    </button>
+                </div>
+                <div class="modal-body">
+                    <div class="settings-group">
+                        <h4>数据管理</h4>
+                        <div class="settings-actions">
+                            <button class="btn btn-secondary" id="exportJsonBtn">
+                                <i class="fas fa-download"></i> 导出JSON
+                            </button>
+                            <button class="btn btn-secondary" id="importJsonBtn">
+                                <i class="fas fa-upload"></i> 导入JSON
+                            </button>
+                            <input type="file" id="importFile" accept=".json" style="display: none;">
+                            <button class="btn btn-secondary" id="exportExcelBtn">
+                                <i class="fas fa-file-excel"></i> 导出Excel
+                            </button>
+                        </div>
+                    </div>
+                    <div class="settings-group">
+                        <h4>成就</h4>
+                        <button class="btn btn-secondary" id="viewAchievementsBtn">
+                            <i class="fas fa-trophy"></i> 查看成就墙
+                        </button>
+                    </div>
+                    <div class="settings-group">
+                        <h4>数据清除</h4>
+                        <button class="btn btn-danger" id="clearAllDataBtn">
+                            <i class="fas fa-trash"></i> 清除所有数据
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="achievement-popup" id="achievementPopup">
+            <div class="achievement-popup-content">
+                <div class="achievement-icon" id="achievementIcon"></div>
+                <div class="achievement-info">
+                    <h4 id="achievementTitle"></h4>
+                    <p id="achievementDesc"></p>
+                </div>
+            </div>
+        </div>
+
+        <div class="celebration-overlay" id="celebrationOverlay">
+            <div class="confetti-container" id="confettiContainer"></div>
+            <div class="celebration-text">
+                <i class="fas fa-star"></i>
+                <h2>太棒了！</h2>
+                <p>你完成了今日所有任务！</p>
+            </div>
+        </div>
+
+        <div class="toast-container" id="toastContainer"></div>
+    </div>
+
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+    <script src="app.js"></script>
+</body>
+</html>
